@@ -22,7 +22,6 @@
 {
     'name': 'MyFatoorah Payment Gateway',
     'category': 'Accounting/Payment Acquirers',
-    'version': '17.0.1.0.0',
     'description': """MyFatoorah Payment Gateway""",
     'Summary': """Payment Provider : MyFatoorah """,
     'author': "Cybrosys Techno Solutions",
