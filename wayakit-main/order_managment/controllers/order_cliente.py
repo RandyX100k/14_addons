@@ -2,7 +2,7 @@ from odoo.http import Controller , route , request
 import json
 
 class ResPartner(Controller):
-    @route("/new/cliente",type="http",auth="public",csrf=False)
+    @route("/new/cliente",type="http",auth="public",csrf=False,methods=['POST'])
     def new_cliente(self,**kwargs):
         name = kwargs.get("name")
         if not name:
