@@ -5,16 +5,18 @@ class ResPartner(Controller):
     @route("/new/cliente",type="http",auth="public",csrf=False,methods=['POST'])
     def new_cliente(self,**kwargs):
         name = kwargs.get("name")
+        phone = kwargs.get("phone")
         if not name:
             
             return request.make_response(
-                json.dumps({"message": "Falta el nombre"})
+                json.dumps({"message": "Falta el nombre o el phone"})
             )
         
         
         
         new_cliente = request.env["res.partner"].sudo().create({
-            "name": name
+            "name": name,
+            "phone": phone
         })
         
         if new_cliente:
@@ -85,4 +87,64 @@ class ResPartner(Controller):
                 "order_id": sale_order.id
             }),
             headers={'Content-Type': 'application/json'}
+        )
+
+    
+    
+    @route("/products", type="http", auth="public", csrf=False, methods=["GET"])
+    def get_products(self, **kwargs):
+        products = request.env["product.product"].sudo().search([])
+
+        data = []
+        for product in products:
+            data.append({
+                "id": product.id,
+                "name": product.name,
+                "price_sale": product.lst_price,
+                "price_cost": product.standard_price,
+                "type": product.type,
+                "barcode": product.barcode,
+                "default_code": product.default_code,
+            })
+
+        return request.make_response(
+            json.dumps({
+                "count": len(data),
+                "products": data
+            }),
+            headers={"Content-Type": "application/json"}
+        )
+
+    
+    
+    @route("/new/product", type="http", auth="public", csrf=False, methods=["POST"])
+    def new_product(self, **kwargs):
+        name = kwargs.get("name")
+        cost = kwargs.get("cost", 0)
+        price = kwargs.get("price", 0)
+        product_type = kwargs.get("type", "consu")
+        barcode = kwargs.get("barcode")
+        default_code = kwargs.get("default_code")
+
+        if not name:
+            return request.make_response(
+                json.dumps({"message": "Falta el nombre del producto"}),
+                headers={"Content-Type": "application/json"}
+            )
+
+        product = request.env["product.product"].sudo().create({
+            "name": name,
+            "standard_price": float(cost),
+            "lst_price": float(price),
+            "type": product_type,
+            "barcode": barcode,
+            "default_code": default_code,
+        })
+
+        return request.make_response(
+            json.dumps({
+                "message": "Producto creado con éxito",
+                "product_id": product.id
+            }),
+            headers={"Content-Type": "application/json"}
         )
